@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --scale: 1;
+      --bg-main: #0b1120;
+      --bg-card: #131c31;
+      --bg-sub: #0f172a;
+      --border: #263552;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --btn-active-bg: #38bdf8;
+      --btn-active-fg: #0b1120;
+      --grid-line: rgba(148, 163, 184, 0.14);
+
+      --safe-bg: rgba(16, 185, 129, 0.16);
+      --safe-fg: #10b981;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-fg: #f59e0b;
+      --danger-bg: rgba(239, 68, 68, 0.22);
+      --danger-fg: #ef4444;
+    }
+
+    html.light-mode {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-sub: #f8fafc;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-bg: #e0f2fe;
+      --btn-active-bg: #0284c7;
+      --btn-active-fg: #ffffff;
+      --grid-line: rgba(100, 116, 139, 0.18);
+
+      --safe-bg: #d1fae5;
+      --safe-fg: #047857;
+      --warn-bg: #fef3c7;
+      --warn-fg: #b45309;
+      --danger-bg: #fee2e2;
+      --danger-fg: #b91c1c;
+    }
+
+    html.large-text {
+      --scale: 1.18;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .app {
+      width: 100%;
+      min-height: 100%;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--safe-fg);
+      box-shadow: 0 0 8px var(--safe-fg);
+    }
+
+    .brand-title {
+      font-size: calc(12px * var(--scale));
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .sync-lbl {
+      font-size: calc(10.5px * var(--scale));
+      color: var(--text-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-ctrl {
+      display: inline-flex;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      font-size: calc(11px * var(--scale));
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn.active {
+      background: var(--btn-active-bg);
+      color: var(--btn-active-fg);
+    }
+
+    /* Status Alert Strip */
+    .alert-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--safe-bg);
+      border: 1.5px solid var(--safe-fg);
+      transition: all 0.25s ease;
+    }
+
+    .alert-strip.WARNING {
+      background: var(--warn-bg);
+      border-color: var(--warn-fg);
+    }
+
+    .alert-strip.DANGER {
+      background: var(--danger-bg);
+      border-color: var(--danger-fg);
+    }
+
+    .alert-msg {
+      font-size: calc(12px * var(--scale));
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .state-pill {
+      font-size: calc(12px * var(--scale));
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--safe-fg);
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+
+    .WARNING .state-pill { color: var(--warn-fg); }
+    .DANGER .state-pill  { color: var(--danger-fg); }
+
+    /* Main 3-Column Layout: Illustration | Numbers | Graph */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.25fr;
+      gap: 8px;
+      min-height: 195px;
+    }
+
+    @media (max-width: 760px) {
+      .main-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .chart-panel {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .chart-panel {
+        grid-column: span 1;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: calc(11px * var(--scale));
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pin {
+      font-family: monospace;
+      font-size: calc(10px * var(--scale));
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Left: Compact Drain Cross-Section */
+    .tank-box {
+      position: relative;
+      width: 100%;
+      height: 135px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tank-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wave1 { animation: waveSlide 4s linear infinite; }
+    .wave2 { animation: waveSlide 2.8s linear infinite reverse; }
+    @keyframes waveSlide {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Center: 2x2 Numeric & Status Cards */
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mini-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .big-num {
+      font-size: calc(20px * var(--scale));
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+
+    .sub-lbl {
+      font-size: calc(10.5px * var(--scale));
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: calc(12px * var(--scale));
+      font-weight: 800;
+    }
+
+    .badge.safe   { background: var(--safe-bg);   color: var(--safe-fg); }
+    .badge.cloudy { background: var(--warn-bg);   color: var(--warn-fg); }
+    .badge.dirty  { background: var(--danger-bg); color: var(--danger-fg); }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-sub);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 35%;
+      background: var(--safe-fg);
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    /* Right: Live Trend Graph */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 135px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: calc(10.5px * var(--scale));
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar with Theme & Text Size Controls -->
+    <div class="topbar">
+      <div class="brand">
+        <span class="dot" id="live-dot"></span>
+        <span class="brand-title">SMART DRAIN MONITOR</span>
+        <span class="sync-lbl" id="sync-time">• Syncing...</span>
+      </div>
+      <div class="btn-row">
+        <div class="seg-ctrl">
+          <button type="button" class="seg-btn active" id="btn-dark">Dark</button>
+          <button type="button" class="seg-btn" id="btn-light">Light</button>
+        </div>
+        <div class="seg-ctrl">
+          <button type="button" class="seg-btn active" id="btn-small">Small</button>
+          <button type="button" class="seg-btn" id="btn-large">Large</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overall Status Banner (V0) -->
+    <div class="alert-strip NORMAL" id="card-v0">
+      <div class="alert-msg" id="desc-v0">Water level and channel flow are within normal limits.</div>
+      <div class="state-pill" id="val-v0">NORMAL</div>
+    </div>
+
+    <!-- Main Content: Left Illustration + Center Numbers + Right Graph -->
+    <div class="main-grid">
+      <!-- 1. Drain Cross-Section Illustration -->
+      <div class="card">
+        <div class="card-head">
+          <span>Drain Cross-Section</span>
+          <span class="pin">LIVE</span>
+        </div>
+        <div class="tank-box">
+          <svg viewBox="0 0 200 135" preserveAspectRatio="none">
+            <defs>
+              <clipPath id="clipDrain">
+                <rect x="12" y="20" width="176" height="102" rx="5" />
+              </clipPath>
+            </defs>
+            <rect x="12" y="20" width="176" height="102" rx="5" fill="none" stroke="var(--border)" stroke-width="2" />
+            <!-- Sensor Top -->
+            <rect x="78" y="3" width="44" height="14" rx="3" fill="#38bdf8" />
+            <circle cx="90" cy="10" r="3" fill="#0f172a" />
+            <circle cx="110" cy="10" r="3" fill="#0f172a" />
+            <!-- Sonar Beam -->
+            <line id="sonar-line" x1="100" y1="18" x2="100" y2="90" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="3 3" />
+
+            <g clip-path="url(#clipDrain)">
+              <g id="water-lvl" transform="translate(0, 90)">
+                <path class="wave1" id="w-back" d="M0 0 Q25 -4 50 0 T100 0 T150 0 T200 0 T250 0 T300 0 T350 0 T400 0 V130 H0 Z" fill="#10b981" opacity="0.38" />
+                <path class="wave2" id="w-front" d="M0 2 Q25 6 50 2 T100 2 T150 2 T200 2 T250 2 T300 2 T350 2 T400 2 V130 H0 Z" fill="#10b981" opacity="0.75" />
+              </g>
+              <line x1="12" y1="38" x2="188" y2="38" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2" />
+              <text x="16" y="35" fill="#ef4444" font-size="8" font-weight="700">DANGER 8cm</text>
+              <line x1="12" y1="58" x2="188" y2="58" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2" />
+              <text x="16" y="55" fill="#f59e0b" font-size="8" font-weight="700">WARN 15cm</text>
+            </g>
+          </svg>
+        </div>
+        <div class="chart-meta">
+          <span>Surface Distance</span>
+          <strong id="mini-dist">-- cm</strong>
+        </div>
+      </div>
+
+      <!-- 2. Numerical & Status Metrics (2x2) -->
+      <div class="num-grid">
+        <div class="mini-card">
+          <div class="card-head"><span>Water Distance</span><span class="pin">V1</span></div>
+          <div class="big-num" id="val-v1">-- cm</div>
+          <div class="bar-track"><div class="bar-fill" id="bar-v1"></div></div>
+          <div class="sub-lbl" id="sub-v1">Safe (&gt; 15 cm)</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="card-head"><span>Water Clarity</span><span class="pin">V2</span></div>
+          <div class="badge safe" id="val-v2">SAFE</div>
+          <div class="sub-lbl" id="sub-v2">Clear water condition</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="card-head"><span>Pipe Flow</span><span class="pin">V3</span></div>
+          <div class="badge safe" id="val-v3">CLEAR</div>
+          <div class="sub-lbl" id="sub-v3">No obstruction detected</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="card-head"><span>Flood Risk</span><span class="pin">V0</span></div>
+          <div class="badge safe" id="val-level">LOW</div>
+          <div class="sub-lbl" id="sub-level">Danger threshold &le; 8 cm</div>
+        </div>
+      </div>
+
+      <!-- 3. Real-Time Distance Graph -->
+      <div class="card chart-panel">
+        <div class="card-head">
+          <span>Water Distance Trend (cm)</span>
+          <span class="pin" id="trend-lbl">STABLE</span>
+        </div>
+        <div class="chart-box">
+          <svg viewBox="0 0 300 135" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" id="g-top" stop-color="#10b981" stop-opacity="0.35" />
+                <stop offset="100%" id="g-bot" stop-color="#10b981" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="26" y1="14" x2="292" y2="14" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="26" y1="65" x2="292" y2="65" stroke="var(--grid-line)" stroke-width="1" />
+            <line x1="26" y1="118" x2="292" y2="118" stroke="var(--grid-line)" stroke-width="1" />
+
+            <text id="y-max" x="22" y="17" text-anchor="end" fill="var(--text-muted)" font-size="8.5">50</text>
+            <text id="y-mid" x="22" y="68" text-anchor="end" fill="var(--text-muted)" font-size="8.5">25</text>
+            <text id="y-min" x="22" y="121" text-anchor="end" fill="var(--text-muted)" font-size="8.5">0</text>
+
+            <line id="c-warn" x1="26" y1="90" x2="292" y2="90" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2" />
+            <line id="c-dang" x1="26" y1="104" x2="292" y2="104" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 2" />
+
+            <path id="c-area" d="" fill="url(#gFill)" />
+            <path id="c-line" d="" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <g id="c-dots"></g>
+          </svg>
+        </div>
+        <div class="chart-meta">
+          <span id="stat-minmax">Min: -- | Max: --</span>
+          <span id="stat-samples">Samples: 0/25</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BLYNK_TOKEN  = "lgnULKlDyJSfFqFUOma8zsnbjHc_CpwS";
+    const BLYNK_SERVER = "blynk.cloud";
+    const MAX_PTS      = 25;
+
+    let heldDist = 30.0;
+    let history  = [];
+
+    // Theme & Text Size Controls
+    const btnDark  = document.getElementById("btn-dark");
+    const btnLight = document.getElementById("btn-light");
+    const btnSmall = document.getElementById("btn-small");
+    const btnLarge = document.getElementById("btn-large");
+
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.documentElement.classList.toggle("light-mode", isLight);
+      btnLight.classList.toggle("active", isLight);
+      btnDark.classList.toggle("active", !isLight);
+      try { localStorage.setItem("sd_theme", mode); } catch (e) {}
+    }
+
+    function applySize(size) {
+      const isLarge = size === "large";
+      document.documentElement.classList.toggle("large-text", isLarge);
+      btnLarge.classList.toggle("active", isLarge);
+      btnSmall.classList.toggle("active", !isLarge);
+      try { localStorage.setItem("sd_size", size); } catch (e) {}
+    }
+
+    btnDark.addEventListener("click", () => applyTheme("dark"));
+    btnLight.addEventListener("click", () => applyTheme("light"));
+    btnSmall.addEventListener("click", () => applySize("small"));
+    btnLarge.addEventListener("click", () => applySize("large"));
+
+    try {
+      if (localStorage.getItem("sd_theme") === "light") applyTheme("light");
+      if (localStorage.getItem("sd_size") === "large") applySize("large");
+    } catch (e) {}
+
+    function parseTurbidity(rawV2, stateV0, dist, blockedV3) {
+      const s = String(rawV2 ?? "").trim().toUpperCase();
+      if (s === "SAFE" || s === "CLOUDY" || s === "DIRTY") return s;
+      if (blockedV3 || (stateV0 === "DANGER" && dist > 8)) return "DIRTY";
+      if (stateV0 === "WARNING" && dist > 15) return "CLOUDY";
+      const n = Number(s);
+      if (!isNaN(n) && n > 10) {
+        if (n >= 2500) return "SAFE";
+        if (n >= 1500) return "CLOUDY";
+        return "DIRTY";
+      }
+      return "SAFE";
+    }
+
+    function drawIllustration(dist, turb) {
+      const maxS = Math.max(40, Math.ceil(dist / 10) * 10);
+      let y;
+      if (dist <= 8) y = 22 + (Math.max(0, dist) / 8) * 16;
+      else if (dist <= 15) y = 38 + ((dist - 8) / 7) * 20;
+      else y = 58 + Math.min(1, (dist - 15) / Math.max(15, maxS - 15)) * 52;
+
+      document.getElementById("water-lvl").setAttribute("transform", `translate(0, ${y.toFixed(1)})`);
+      document.getElementById("sonar-line").setAttribute("y2", y.toFixed(1));
+
+      const color = turb === "DIRTY" ? "#b45309" : turb === "CLOUDY" ? "#f59e0b" : "#10b981";
+      document.getElementById("w-back").setAttribute("fill", color);
+      document.getElementById("w-front").setAttribute("fill", color);
+    }
+
+    function drawChart() {
+      if (!history.length) return;
+      const xL = 26, xR = 292, yT = 14, yB = 118;
+      const w = xR - xL, h = yB - yT;
+
+      const vals = history.map(p => p.d);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const yMax = Math.max(25, Math.ceil((maxV + 5) / 10) * 10);
+
+      document.getElementById("y-max").textContent = yMax;
+      document.getElementById("y-mid").textContent = Math.round(yMax / 2);
+
+      const getY = (v) => yB - (Math.max(0, Math.min(yMax, v)) / yMax) * h;
+
+      document.getElementById("c-warn").setAttribute("y1", getY(15).toFixed(1));
+      document.getElementById("c-warn").setAttribute("y2", getY(15).toFixed(1));
+      document.getElementById("c-dang").setAttribute("y1", getY(8).toFixed(1));
+      document.getElementById("c-dang").setAttribute("y2", getY(8).toFixed(1));
+
+      const pts = history.map((item, i) => ({
+        x: history.length === 1 ? xL + w / 2 : xL + (i / (MAX_PTS - 1)) * w,
+        y: getY(item.d),
+        t: item.t
+      }));
+
+      const dLine = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+      const dArea = `${dLine} L${pts[pts.length - 1].x.toFixed(1)} ${yB} L${pts[0].x.toFixed(1)} ${yB} Z`;
+
+      const last = history[history.length - 1];
+      const stroke = (last.d <= 8 || last.t === "DIRTY") ? "#ef4444"
+                   : (last.d <= 15 || last.t === "CLOUDY") ? "#f59e0b" : "#10b981";
+
+      document.getElementById("c-line").setAttribute("d", dLine);
+      document.getElementById("c-line").setAttribute("stroke", stroke);
+      document.getElementById("c-area").setAttribute("d", dArea);
+      document.getElementById("g-top").setAttribute("stop-color", stroke);
+      document.getElementById("g-bot").setAttribute("stop-color", stroke);
+
+      const dots = document.getElementById("c-dots");
+      dots.innerHTML = "";
+      pts.forEach((p, idx) => {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", p.x.toFixed(1));
+        c.setAttribute("cy", p.y.toFixed(1));
+        c.setAttribute("r", idx === pts.length - 1 ? "3.8" : "2.4");
+        c.setAttribute("fill", p.t === "DIRTY" ? "#ef4444" : p.t === "CLOUDY" ? "#f59e0b" : "#10b981");
+        dots.appendChild(c);
+      });
+
+      document.getElementById("stat-minmax").textContent = `Min: ${minV.toFixed(1)} | Max: ${maxV.toFixed(1)} cm`;
+      document.getElementById("stat-samples").textContent = `Samples: ${history.length}/${MAX_PTS}`;
+
+      const trend = document.getElementById("trend-lbl");
+      if (vals.length >= 2) {
+        const diff = vals[vals.length - 1] - vals[vals.length - 2];
+        if (diff <= -0.5) { trend.textContent = "RISING ▲"; trend.style.color = "#f59e0b"; }
+        else if (diff >= 0.5) { trend.textContent = "RECEDING ▼"; trend.style.color = "#10b981"; }
+        else { trend.textContent = "STABLE"; trend.style.color = "var(--accent)"; }
+      }
+    }
+
+    function render(d) {
+      const rawDist = Number(d.V1);
+      if (!isNaN(rawDist) && rawDist > 0) heldDist = rawDist;
+
+      const rawV0 = String(d.V0 || "").trim().toUpperCase();
+      const blkV3 = Number(d.V3) === 1;
+      const turb  = parseTurbidity(d.V2, rawV0, heldDist, blkV3);
+      const blk   = blkV3 || turb === "DIRTY";
+
+      let state = ["NORMAL", "WARNING", "DANGER"].includes(rawV0) ? rawV0 : "NORMAL";
+      if (!["NORMAL", "WARNING", "DANGER"].includes(rawV0)) {
+        if (heldDist <= 8 || blk) state = "DANGER";
+        else if (heldDist <= 15 || turb === "CLOUDY") state = "WARNING";
+      }
+
+      history.push({ d: heldDist, t: turb });
+      if (history.length > MAX_PTS) history.shift();
+
+      // Banner V0
+      document.getElementById("card-v0").className = "alert-strip " + state;
+      document.getElementById("val-v0").textContent = state;
+      document.getElementById("sync-time").textContent = "• Live " + new Date().toLocaleTimeString();
+
+      let msg = "Water level and channel flow are within normal limits.";
+      if (state === "WARNING") {
+        msg = turb === "CLOUDY"
+          ? `Warning: Water turning cloudy (CLOUDY) • Distance ${heldDist.toFixed(1)} cm`
+          : `Warning: Water level rising (${heldDist.toFixed(1)} cm)`;
+      }
+      if (state === "DANGER") {
+        msg = blk
+          ? `Danger: Drain blocked by debris (DIRTY) • Distance ${heldDist.toFixed(1)} cm!`
+          : `Flood Danger: Critical water level (${heldDist.toFixed(1)} cm)!`;
+      }
+      document.getElementById("desc-v0").textContent = msg;
+
+      // Numeric V1
+      const distStr = heldDist.toFixed(1) + " cm";
+      document.getElementById("val-v1").textContent = distStr;
+      document.getElementById("mini-dist").textContent = distStr;
+
+      const bar = document.getElementById("bar-v1");
+      const pct = Math.min(100, Math.max(8, ((50 - heldDist) / 50) * 100));
+      bar.style.width = pct + "%";
+      bar.style.background = heldDist <= 8 ? "var(--danger-fg)" : heldDist <= 15 ? "var(--warn-fg)" : "var(--safe-fg)";
+      document.getElementById("sub-v1").textContent = heldDist <= 8 ? "Critical (<= 8 cm)" : heldDist <= 15 ? "Warning (<= 15 cm)" : "Safe (> 15 cm)";
+
+      // Turbidity V2
+      const elV2 = document.getElementById("val-v2");
+      elV2.textContent = turb;
+      elV2.className = "badge " + (turb === "DIRTY" ? "dirty" : turb === "CLOUDY" ? "cloudy" : "safe");
+      document.getElementById("sub-v2").textContent = turb === "DIRTY" ? "Dirty / blocked" : turb === "CLOUDY" ? "Slightly turbid" : "Clear water";
+
+      // Flow V3
+      const elV3 = document.getElementById("val-v3");
+      elV3.textContent = blk ? "BLOCKED" : "CLEAR";
+      elV3.className = "badge " + (blk ? "dirty" : "safe");
+      document.getElementById("sub-v3").textContent = blk ? "Cleaning required" : "Normal flow";
+
+      // Flood Risk Level
+      const elLvl = document.getElementById("val-level");
+      if (heldDist <= 8) {
+        elLvl.textContent = "HIGH"; elLvl.className = "badge dirty";
+        document.getElementById("sub-level").textContent = "Overflow risk (<= 8 cm)";
+      } else if (heldDist <= 15) {
+        elLvl.textContent = "MODERATE"; elLvl.className = "badge cloudy";
+        document.getElementById("sub-level").textContent = "Water rising (<= 15 cm)";
+      } else {
+        elLvl.textContent = "LOW"; elLvl.className = "badge safe";
+        document.getElementById("sub-level").textContent = "Danger threshold <= 8 cm";
+      }
+
+      drawIllustration(heldDist, turb);
+      drawChart();
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch(`https://${BLYNK_SERVER}/external/api/get?token=${BLYNK_TOKEN}&V0&V1&V2&V3`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        render(await res.json());
+      } catch (e) {
+        document.getElementById("sync-time").textContent = "• Reconnecting...";
+      }
+    }
+
+    poll();
+    setInterval(poll, 2000);
+  </script>
+</body>
+</html>
